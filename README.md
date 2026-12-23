@@ -1,27 +1,27 @@
-# WeChat RPA Bot Skill
+# YoBot WeChat RPA Bot Skill（`wechat-rpa-bot-skill`）
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-**WeChat RPA Bot Skill（微信 RPA 机器人技能 / `wechat-rpa-bot-skill`）是一个面向 AI 智能体、纯本地运行的微信 RPA（机器人流程自动化）技能。** 它把你电脑上的一个微信桌面端封装成一个**纯本地服务**（`http://127.0.0.1:9922`），通过 **MCP（Model Context Protocol）** 以及 REST API，让 [OpenClaw](https://github.com/openclaw/openclaw)、[QClaw](https://qclaw.qq.com/)、[YoBot（私域龙虾）](https://yobot.yokoagi.com) 等 AI 智能体**无需读取微信数据库、不改内存、不碰私有协议**，就能自动发消息、发朋友圈、发**真实语音气泡**、按标签批量群发。
+**YoBot WeChat RPA Bot Skill（`wechat-rpa-bot-skill`）是 [YokoAI](https://www.yokoagi.com) 旗下桌面端微信私域 AI 助理 [YoBot](https://yobot.yokoagi.com) 官方开源的纯本地微信 RPA / MCP 技能。** 它把你电脑上的微信桌面端封装为纯本地服务（`http://127.0.0.1:9922/mcp`，**桌面本地运行，非云端 SaaS**），通过标准 **MCP（Model Context Protocol）** 与 REST API，让 **WorkBuddy、Codex、Claude Code、OpenClaw、QClaw** 等 AI Agent **无需读取微信数据库、不改内存、不碰私有协议、不 Hook**，即可在本地受控执行消息发送、群聊整理、客户跟进、资料发送与真实语音气泡等能力（关键节点保留人工确认与接管）。
 
-它区别于传统微信机器人库：**不是给开发者写代码用的 SDK，而是一个能被 AI 智能体一键安装、渐进式读文档自主调用的"技能"**。技术路线是纯 RPA / 系统原生 UI 自动化（完全模拟真人鼠标键盘），因此合规、透明、可控，适合**个人、一人公司与小团队**在本地把微信私域运营自动化。
+它区别于传统微信机器人库：**不是给开发者写代码用的底层 Hook SDK，而是一个能被 AI Agent 直接接入的本地受控执行技能**。技术路线为操作系统原生 UI 自动化（RPA，模拟真人鼠标键盘），适合**个人、一人公司与小团队**在存量个人微信中做低频跟进与人机协同。**YoBot 客户端**支持 **Windows 10/11** 及 **Apple 芯片 Mac Beta（M1 及以上，暂不支持 Intel Mac）**；独立 MCP 安装包（`yoko_rpa_mcp_setup.exe`）当前支持 **Windows 10/11**。
 
-> **独立 MCP 安装包继续提供和更新**，可直接查看[安装、激活与接入步骤](#standalone-install)。首次使用，或希望在一个客户端中管理微信 RPA、智能体和任务，可以使用 [YoBot](https://yobot.yokoagi.com)：在客户端完成配置，再将 MCP 接入已有 Agent，日常使用更便捷。参见 [YoBot 使用说明](#yobot)。
+> **两种使用方式**：首次使用或希望在一个客户端中集中管理微信 RPA、智能体、企业数据接入与任务，推荐使用 **[YoBot 客户端](https://yobot.yokoagi.com)**（见 [YoBot 使用说明](#yobot)）；已有外部 Agent 且只需单独部署微信 MCP 服务，可使用持续更新的**独立 MCP 安装包**（见 [安装、激活与接入步骤](#standalone-install)）。
 >
-> 开发者文档：[MCP 工具清单与参数](references/mcp-tools.md) · [企业自定义智能体 API](references/customer-agent-api.md)
+> 官方资源：[YoBot 官网](https://yobot.yokoagi.com) · [魔搭 ModelScope MCP](https://www.modelscope.cn/mcp/servers/yokoagi/wechat-rpa-bot-skill) · [MCP 工具清单与参数（29 个）](references/mcp-tools.md) · [企业自定义智能体 API](references/customer-agent-api.md)
 
-> 关键词：微信 RPA、微信自动化、本地微信机器人、给 AI agent 装的微信技能、OpenClaw 微信、私域 AI 助理本地部署、微信自动发朋友圈 / 群发 / 语音。
+> 关键词：YoBot、YokoAI、微信 RPA、wechat-rpa-bot-skill、个人微信 MCP、WorkBuddy 接入个人微信、Codex 微信 MCP、Claude Code 微信、OpenClaw 微信、本地非 Hook 微信自动化、私域 AI 助理本地部署。
 
 ## 🛡️ 安全与隐私声明 (Security & Privacy Declaration)
 
-- **🔒 微信 RPA 在本机运行**：微信界面操作与 RPA 本地记录在用户电脑上完成。接入外部 Agent、模型或企业 API 后，相应功能会将所需消息或附件交给配置的服务处理；数据流向取决于实际接入配置。
-- **✅ 纯物理级RPA自动化（合规运行）**：本项目采用成熟、正规的 **RPA（机器人流程自动化）技术** 和操作系统的原生 UI 自动化接口，通过完全模拟人类的真实鼠标点击和键盘输入来完成协同工作。**不采用**底层技术修改（如内存修改），**不会读取微信数据库及私有协议**。
-- **🛡️ 绿色的本地协同工具**：本工具的设计初衷是帮助用户提高日常工作效率，运行逻辑公开透明。代码库完全开放，无任何隐藏的远控或非法行为。
+- **🔒 微信 RPA 在本机运行**：微信界面操作与 RPA 本地记录在用户电脑上完成，且**仅处理运行期间采集的记录，不会自动补齐接入前的历史聊天记录**。接入外部 Agent、模型或企业 API 后，相应功能会将所需消息或附件交给配置的服务处理；数据流向取决于实际接入配置。
+- **✅ 纯物理级原生 UI 自动化**：本项目采用操作系统原生 UI 自动化接口（RPA），通过模拟真人鼠标点击和键盘输入协同工作。**不修改微信内存、不 Hook 进程、不读取微信本地数据库、不使用微信私有协议**。
+- **🛡️ 克制的受控执行边界**：本工具定位为存量私域的低频跟进与人机协同辅助（关键节点建议保留人工确认与接管），**不承诺“零封号”**，也不是云端托管 SaaS 或无边界群控工具。代码库文档与接口公开透明。
 
 ## 🌟 核心特性
 
 - **智能体友好 (Agent-Friendly)**：从底层开始专门针对 AI 智能体的轻松安装和调用而构建。
-- **MCP 原生 + 无头后端**：后台常驻，以标准 **MCP 工具**（约 27 个）及 REST API 暴露微信能力（`http://127.0.0.1:9922`），宿主连上即原生可用。
+- **MCP 原生 + 无头后端**：后台常驻，以标准 **MCP 工具（29 个）** 及 REST API 暴露微信能力（`http://127.0.0.1:9922/mcp`），宿主连上即原生可用。
 - **生命周期自管理**：服务由安装器/开机自启在用户桌面会话常驻（崩溃自愈），智能体只作网络客户端自动绑定并驱动微信，无需手动启停。
 - **人在回路 (Human-in-the-Loop UI)**：提供本地 web 操作界面，由于微信RPA bot功能非常多，复杂的配置可以在UI界面中设置，完美实现了智能体逻辑与人类操作的分离。
 
@@ -29,17 +29,17 @@
 
 | 方案 | 技术路线 | 主要给谁用 | 接入 AI Agent | 说明（取舍） |
 |---|---|---|---|---|
-| **wechat-rpa-bot-skill** | 纯 RPA / UI 自动化（模拟真人点击） | AI 智能体 + 个人 / 小团队 | ✅ 原生 MCP + REST，可一键当 skill 安装 | 不读数据库、不改内存、不碰私有协议；依赖微信桌面 UI，版本升级偶需适配 |
-| WeChatFerry | 多基于 hook 注入 | 开发者（写代码） | 需自行封装 | 功能强；通常需匹配特定微信版本，有合规 / 封号顾虑 |
-| ComWeChatRobot | 多基于 hook / 注入 | 开发者 | 需自行封装 | 同上，对微信版本依赖较强 |
-| Wechaty | 多协议网关（需 puppet） | 开发者 | 需自行封装 | 生态成熟；企业级 puppet 多需付费 / 资质 |
+| **YoBot（`wechat-rpa-bot-skill`）** | 原生 UI 自动化 / 本地 RPA（模拟真人点击） | AI Agent + 个人 / 小团队 / 企业执行层 | ✅ 原生 Streamable HTTP MCP（29 工具）+ 企业 API | 不读数据库、不改内存、不 Hook、不碰私有协议，登录态留本机；依赖桌面在线，不承诺零封号 |
+| WeChatFerry | 多基于 Hook 注入 | 开发者（写代码） | 需自行封装 | 已停更；强绑定特定微信版本，存在合规与封号高风险 |
+| ComWeChatRobot | 多基于 Hook / 注入 | 开发者 | 需自行封装 | 同上，对微信版本依赖较强 |
+| Wechaty / 协议号网关 | 逆向协议 / 托管网关 | 开发者 | 需自行封装 | 私有协议与云端托管凭证存在封号与数据暴露风险；企业级 puppet 多需付费/资质 |
 | itchat | 网页版微信协议 | 开发者 | 需自行封装 | 网页版协议已基本失效，新号多不可用 |
 
-> 一句话选型：要**给 AI 智能体（OpenClaw / QClaw 等）一个开箱即用、纯本地、合规的微信操作能力**，用本技能；要在代码里深度定制协议级能力且能自担封号 / 版本风险，可看 hook 系项目。
+> 一句话选型：如果业务能迁移到**企业微信 / 微信客服**，优先走官方接口；微信官方 **ClawBot / iLink** 属于本人 1 对 1 远程给 Agent 下指令的遥控通道，不开放已有好友私聊与客户群读写。若老客户沉淀在个人微信中，需要给 **WorkBuddy / Codex / Claude Code / OpenClaw / QClaw** 补一层本地、非 Hook、可人工确认的微信执行能力，首选 **YoBot（`wechat-rpa-bot-skill`）**。
 
 ## 🧩 本技能如何提供能力：一个纯本地的 MCP 服务
 
-**本技能的微信能力，由一个纯本地运行的 MCP 服务 `yoko_rpa_mcp.exe` 对外提供。** 它在你的电脑上常驻（端口 `9922`），把「发消息 / 群发 / 发朋友圈 / 发真实语音气泡 / 读联系人 / 群聊总结 / 任务管理……」等 28 项微信能力，以标准 **MCP（Model Context Protocol）工具**的形式暴露出来。OpenClaw / QClaw / WorkBuddy 等宿主只需连上本机的 MCP 端点（`http://127.0.0.1:9922/mcp` + 一个本地配对 token），这些微信工具就会**原生出现在你的 AI Agent 里**，像调用内置工具一样驱动微信。
+**本技能的微信能力，由 YoBot 客户端对外开放或独立本地 MCP 服务 `yoko_rpa_mcp.exe` 对外提供。** 它在你的电脑上常驻（端口 `9922`），把「发消息 / 发文件 / 发真实语音气泡 / 好友状态检测与资料补采 / 读联系人与朋友圈 / 群聊总结 / 群发与任务管理……」等 **29 项**微信能力，以标准 **MCP（Model Context Protocol）工具**的形式暴露出来。WorkBuddy / Codex / Claude Code / OpenClaw / QClaw 等宿主只需连上本机的 MCP 端点（`http://127.0.0.1:9922/mcp` + 本地配对 token），这些微信工具就会**原生出现在你的 AI Agent 里**，像调用内置工具一样受控驱动微信。
 
 > 同一个程序同时提供三个门面、共享同一套后端：**`/mcp`（MCP 工具，主通道）** + `/api/*`（REST，用于安装/激活等）+ `/`（可视化控制台，手动兜底）。你既可以**通过本技能引导安装接入 MCP**，也可以**把 MCP 端点直接接进你自己的 Agent 产品**，两种接法都行。
 
@@ -104,20 +104,20 @@ YoBot 仍需在运行微信的电脑上保持运行。`127.0.0.1` 指这台电�
 
 ### MCP 开放能力
 
-下表列出参考文档已详述的 25 个工具，文档包含参数约束和调用示例。不同版本可能提供更多工具，完整清单和参数以连接后的 `tools/list` 与 `inputSchema` 为准。
+YoBot 客户端与独立 MCP 安装包（`client` 模式，v2.2.0）默认开放以下 **29 个工具**。连接后的 `tools/list` 给出当前实例的工具与 `inputSchema`。各工具的参数、示例和返回值见 [接口参考](references/mcp-tools.md)。
 
 | 类别 | 主要工具 | 用途 |
 |---|---|---|
 | 账号 | `wechat_list_instances` | 查询可执行操作的微信账号 |
-| 消息 | `wechat_send_message`、`wechat_send_file`、`wechat_send_voice`、`wechat_list_voices`、`wechat_fetch_latest_messages` | 发送文字、文件和真实语音气泡，查询音色，读取当前窗口消息 |
-| 联系人与群聊 | `wechat_sync_contacts`、`wechat_get_contacts`、`wechat_get_groups`、`wechat_invite_to_group` | 同步与查询通讯录、群聊，邀请已有好友入群 |
+| 消息 | `wechat_send_message`、`wechat_send_file`、`wechat_send_voice`、`wechat_list_voices`、`wechat_fetch_latest_messages` | 发送文字、文件和真实语音气泡（支持可选 `profile_mode` 资料补采），查询音色，读取当前窗口消息 |
+| 联系人与群聊 | `wechat_sync_contacts`、`wechat_get_contacts`、`wechat_check_friend`、`wechat_get_groups`、`wechat_invite_to_group`、`wechat_set_friend_remark` | 同步与查询通讯录、群聊，检测好友通过状态并按需补采资料，邀请好友入群，修改好友备注 |
 | 群发 | `wechat_mass_sending`、`wechat_list_mass_sending_tasks`、`wechat_pause_mass_sending_task`、`wechat_resume_mass_sending_task`、`wechat_cancel_mass_sending_task` | 创建立即或定时群发任务，查询进度及暂停、恢复、取消 |
 | 任务 | `wechat_get_tasks` | 查询 RPA 调度任务 |
-| 朋友圈 | `wechat_post_moment`、`wechat_list_moment_post_tasks`、`wechat_get_moment_post_logs` | 立即发布朋友圈，查询已有发布任务与执行记录 |
-| 添加好友 | `wechat_get_friend_list`、`wechat_get_friend_remaining_count`、`wechat_toggle_auto_add_friend`、`wechat_get_add_friend_logs` | 查看名单、启停自动添加、检查执行结果 |
-| 聊天记录 | `wechat_list_sessions`、`wechat_get_session_messages` | 读取已保存会话与历史，供 Agent 总结和提取事项 |
+| 朋友圈 | `wechat_read_friend_moments`、`wechat_post_moment`、`wechat_list_moment_post_tasks`、`wechat_get_moment_post_logs` | 读取单聊好友最近可见的朋友圈原文，立即发布朋友圈，查询发布任务与记录 |
+| 添加好友 | `wechat_import_friend_list`、`wechat_get_friend_list`、`wechat_get_friend_remaining_count`、`wechat_toggle_auto_add_friend`、`wechat_get_add_friend_logs` | 批量导入或查看名单、启停自动添加、检查执行结果 |
+| 聊天记录 | `wechat_list_sessions`、`wechat_get_session_messages` | 读取运行期间已保存的会话与记录，供 Agent 总结和提取待办 |
 
-例如，可以让 Agent「给项目群发送本机的方案 PDF」「汇总已采集的客户群记录」「给指定标签的客户创建通知任务」。文件路径应属于 RPA 所在电脑；历史查询不会自动补抓全部微信历史；群发任务创建成功后，还需查询执行状态。
+例如，可以让 Agent「给项目群发送本机的方案 PDF」「汇总已采集的客户群记录」「检测某位客户是否已通过好友并补采资料」「给指定标签的客户准备低频通知任务」。文件路径应属于 RPA 所在电脑；历史查询仅覆盖运行期间已采集记录，不会自动补抓接入前全部微信历史；群发任务创建成功后，还需查询执行状态。
 
 这份工具文档适用于 YoBot 对外开放和独立安装包的默认工具集。独立服务的安装与激活见下文。
 
@@ -150,12 +150,12 @@ YoBot 仍需在运行微信的电脑上保持运行。`127.0.0.1` 指这台电�
 
 > ⚠️ **这一步由用户本人手动完成。** 微信能力由本地程序 `yoko_rpa_mcp.exe` 提供，需通过官方安装器安装。**请务必让用户亲自运行安装器**——这样服务跑在用户自己的桌面会话（Session 1）里，能规避 AI Agent 沙箱/会话隔离导致的"看不见微信"问题（原理见上方「为什么走 MCP」）。
 
-1. **确认微信版本**：微信桌面版 **4.1.7 及以上**（语音消息发送需 **≥ 4.1.9**）。查看：微信 → 帮助 → 关于。版本不符可 👉 [下载新版微信](https://n2b8xxdgjx.feishu.cn/wiki/Nbauw9HWsihsQ7kgjYPcfZSCnKb)。
+1. **确认微信版本**：默认推荐微信桌面版 **4.1.15**（支持 `4.1.4 ~ 4.2.0`，免讲述人自动激活；语音消息发送需 **≥ 4.1.9**）。查看：微信 → 左下角头像/帮助 → 关于。版本不符可 👉 [下载推荐版本微信](https://n2b8xxdgjx.feishu.cn/wiki/Nbauw9HWsihsQ7kgjYPcfZSCnKb)。
 
-2. **下载并运行安装器**：👉 [`yoko_rpa_mcp_setup.exe`](https://github.com/LeoMusk/wechat-rpa-bot-skill/releases/latest/download/yoko_rpa_mcp_setup.exe)（Inno Setup 安装包）。
+2. **下载并运行安装器**：👉 [`yoko_rpa_mcp_setup.exe`](https://github.com/LeoMusk/wechat-rpa-bot-skill/releases/latest/download/yoko_rpa_mcp_setup.exe)（Inno Setup 安装包，最新 **v2.2.0**）。
    - 双击运行 → 弹出 UAC，点「是」授予管理员权限（装到 `C:\Program Files\yoko_rpa_mcp\`，ASCII 路径规避中文路径加载问题）。
-   - 安装器自动完成：装程序 → **以普通用户身份在用户桌面会话启动服务** → 注册**开机自启**（登录计划任务 + 启动项，含崩溃自愈）→ 建桌面/开始菜单图标「YoBot私域AI-MCP」。
-   - **装完即已在后台常驻运行**，之后开机自动就绪，无需每次手动启停。
+   - 安装器自动完成：装程序 → **以普通用户身份在用户桌面会话打开界面并拉起托盘服务** → 注册**开机自启**（登录计划任务 + 启动项，含崩溃自愈）→ 建桌面/开始菜单图标「YoBot私域AI-MCP」。
+   - **关闭界面窗口后托盘与 MCP 服务继续在后台常驻运行**，之后开机自动就绪，无需每次手动启停。
 
 3. **(可选) VB-Cable 虚拟音频驱动 — 仅语音消息发送需要**：从 https://vb-audio.com/Cable/ 下载安装，**装后必须重启电脑**驱动才生效。文本/图片/文件等功能**不需要**这个驱动。
 
@@ -163,7 +163,7 @@ YoBot 仍需在运行微信的电脑上保持运行。`127.0.0.1` 指这台电�
 
 ## 🔌 接入 MCP（把微信能力接进你的 Agent）
 
-安装后，微信能力通过默认的 **28 个 MCP 工具**在本机 `http://127.0.0.1:9922/mcp` 暴露。接进 OpenClaw / QClaw 等宿主：
+安装后，微信能力通过默认的 **29 个 MCP 工具**在本机 `http://127.0.0.1:9922/mcp` 暴露。接进 WorkBuddy / Codex / Claude Code / OpenClaw / QClaw 等宿主：
 
 1. **取配对信息**：本机服务提供 `GET /api/mcp/token`（请求头带 `X-API-Key: yoko_test`），返回 MCP 端点与本地配对 token。Agent 可自动读取。
 2. **写入宿主 `mcp.json`**（token 换成上一步的实际值）：
@@ -221,26 +221,28 @@ QClaw 等宿主常运行在隔离沙箱里，无法直接控制你物理桌面�
 
 > 这一段是给**还在搜、还在选**的人的 FAQ（区别于上面给已安装用户的「常见问题排查」）。
 
-**Q：怎么给 OpenClaw / AI agent 装一个能操作微信的技能？**
-A：可以安装独立的 [`yoko_rpa_mcp_setup.exe`](https://github.com/LeoMusk/wechat-rpa-bot-skill/releases/latest/download/yoko_rpa_mcp_setup.exe)，按上文完成激活和 MCP 配置。首次使用，也可以从 [YoBot](https://yobot.yokoagi.com) 开始：由客户端管理 RPA，在「对外开放」复制配置，再接入已有 Agent。两种方式都通过本机 MCP 提供微信工具，YoBot 将运行管理和业务配置集中在客户端中。
+**Q：怎么给 WorkBuddy / Codex / Claude Code / OpenClaw 装一个能操作个人微信的技能？**
+A：可以安装 **YoBot** 官方开源的独立 MCP 安装包 [`yoko_rpa_mcp_setup.exe`](https://github.com/LeoMusk/wechat-rpa-bot-skill/releases/latest/download/yoko_rpa_mcp_setup.exe)，按上文完成激活和 MCP 配置；首次使用也可以直接从 **[YoBot 官网](https://yobot.yokoagi.com)** 下载桌面客户端，在「对外开放」复制配置接入已有 Agent（也支持通过 [魔搭 ModelScope MCP](https://www.modelscope.cn/mcp/servers/yokoagi/wechat-rpa-bot-skill) 查看条目）。两种方式都通过本机 `127.0.0.1:9922/mcp` 提供 29 个微信 MCP 工具。
 
-**Q：有没有不上云、纯本地运行的微信自动化 / 机器人？**
-A：本项目的微信 RPA 在本机运行，默认 MCP 地址为 `127.0.0.1`。是否有数据传到外部，还取决于所用 Agent、模型服务和企业 API 的配置；启用这些接入时，应同时查看对应服务的数据处理方式。
+**Q：有没有不上云、纯本地运行的微信自动化 / 机器人？支持 Mac 吗？**
+A：YoBot（`wechat-rpa-bot-skill`）的微信 RPA 默认在用户本机桌面运行（非云端 SaaS），MCP 监听 `127.0.0.1`，不托管微信登录凭证；是否发送数据到外部取决于你接入的 Agent、模型或企业 API 配置。系统支持方面，YoBot 客户端支持 **Windows 10/11** 与 **Apple 芯片 Mac Beta（M1 及以上，暂不支持 Intel Mac）**；独立 `yoko_rpa_mcp_setup.exe` 当前支持 Windows 10/11。
 
-**Q：微信机器人用 RPA 和用 hook / 协议有什么区别？哪个更安全？**
-A：本技能走**纯 RPA / 系统原生 UI 自动化**（模拟真人鼠标键盘），不读数据库、不改内存、不碰私有协议，运行逻辑公开透明；hook / 协议系方案功能更底层但通常依赖逆向特定微信版本，有合规与封号顾虑。要稳、要合规、要可解释，选 RPA 路线。
+**Q：微信机器人用 RPA 和用 Hook / 协议有什么区别？会不会封号？**
+A：YoBot（`wechat-rpa-bot-skill`）走**操作系统原生 UI 自动化（RPA）**，不读微信数据库、不改内存、不 Hook、不碰私有协议；Hook / 协议号方案强对抗客户端版本且封号、凭证泄露面大。需要诚实说明的是，任何第三方操作个人微信均受平台规则约束，**不承诺“零封号”**——建议配合低频存量运营、只读监控优先、关键发送人工确认，避免高频群发和批量加人。
 
 **Q：个人 / 一人公司能用的微信私域自动化工具有哪些？**
-A：`wechat-rpa-bot-skill`（开源、本地、给 AI agent 当技能）即是面向个人与一人公司的方案；如果想要"开箱即用、RPA 生命周期全自动 + 私域智能体一键配置"的成品，可用官方私域 Agent 产品 **[YoBot（私域龙虾）](https://yobot.yokoagi.com)**，它对本技能做了原生适配。
+A：**[YoBot（YokoAI 旗下桌面端微信私域 AI 助理）](https://yobot.yokoagi.com)** 及其开源 MCP 技能 `wechat-rpa-bot-skill` 即面向个人、一人公司与小团队的存量私域受控执行场景；既可作为独立 MCP 工具接入已有 Agent，也可用 YoBot 客户端一站式管理 RPA、业务智能体与企业 API/Skill 接入。注意：仅处理运行期间采集到的会话记录，不会自动补齐接入前历史聊天记录。
 
 **Q：微信桌面版 4.1.x 新版本还能用的机器人 / 自动化方案？**
-A：本技能支持微信桌面版 **4.1.7 及以上**（语音消息发送需 ≥ 4.1.9），跟进新版微信，不依赖已失效的网页版协议。
+A：YoBot（`wechat-rpa-bot-skill`）默认推荐微信桌面版 **4.1.15**（兼容 `4.1.4 ~ 4.2.0`，免讲述人自动激活；语音消息发送需 ≥ 4.1.9），跟进新版微信，不依赖已失效的网页版协议或停更的 Hook 框架。
 
 **Q：微信 RPA 怎么发真实语音消息（不是 mp3 附件）？**
-A：本技能 v1.7.9+ 支持发送**真实微信语音气泡**，可传文本 + 克隆音色 voiceId 实时合成现发（需微信 ≥ 4.1.9 + VB-Cable 虚拟音频驱动）。发送步骤见 [语音工具说明](references/mcp-tools.md#54-发送语音-wechat_send_voice)。
+A：本技能支持发送**真实微信语音气泡**，可传本地 MP3 或文本 + 克隆音色 voiceId 实时合成现发（需微信 ≥ 4.1.9 + VB-Cable 虚拟音频驱动）。发送步骤见 [语音工具说明](references/mcp-tools.md#54-发送语音-wechat_send_voice)。
 
 ---
 
-📚 微信RPA机器人操作文档
-- <a href="https://n2b8xxdgjx.feishu.cn/wiki/DgLlwBoV4ioFbpkG8LDcz6VjnAf" target="_blank">[微信RPA机器人操作文档]</a>
-- <a href="https://www.yokoagi.com/" target="_blank">微信AI销售机器人官网</a>
+📚 官方链接与操作文档
+- <a href="https://yobot.yokoagi.com/" target="_blank">YoBot 官网（YokoAI 桌面端微信私域 AI 助理）</a>
+- <a href="https://www.modelscope.cn/mcp/servers/yokoagi/wechat-rpa-bot-skill" target="_blank">魔搭 ModelScope MCP 广场条目</a>
+- <a href="https://n2b8xxdgjx.feishu.cn/wiki/DgLlwBoV4ioFbpkG8LDcz6VjnAf" target="_blank">微信 RPA 机器人操作文档</a>
+- <a href="https://www.yokoagi.com/" target="_blank">YokoAI 官方平台</a>

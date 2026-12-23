@@ -4,7 +4,7 @@
 
 本文适用于 YoBot 客户端「对外开放」和独立 MCP 安装包的默认公开工具。安装、激活和配对步骤见 [项目 README](../README.md) 和 [SKILL.md](../SKILL.md)。
 
-本文收录 YoBot 客户端 `client` 模式工具集 `1.3` 的全部 28 个工具。第 5.28 节介绍如何读取单聊好友最近可见的朋友圈，以及如何判断哪些原文已记入本地行为日志。
+本文收录 YoBot 客户端与独立 MCP 安装包（`client` 模式，v2.2.0）默认公开的全部 **29 个工具**。第 5.28 节介绍读取单聊好友最近可见的朋友圈，第 5.29 节介绍无需全量同步通讯录即可检测好友通过状态并补采资料的 `wechat_check_friend`。
 
 ## 阅读导航
 
@@ -16,7 +16,7 @@
 
 |适用范围|通过 MCP 调用 YoBot 或独立安装包提供的微信 RPA 工具|
 |---|---|
-|工具列表|默认 28 个，接入时以 `tools/list` 返回的工具及 `inputSchema` 为准|
+|工具列表|默认 29 个，接入时以 `tools/list` 返回的工具及 `inputSchema` 为准|
 |传输方式|MCP Streamable HTTP|
 |默认接入地址|`http://127.0.0.1:9922/mcp`|
 |鉴权方式|`Authorization: Bearer <连接令牌>`|
@@ -25,6 +25,7 @@
 
 |**文档版本**|**日期**|**更新内容**|
 |---|---|---|
+|1.3|2026-12-23|默认公开工具更新至 29 个：新增 `wechat_check_friend`（第 5.29 节）检测好友通过状态并按需补采资料；`wechat_send_message` / `wechat_send_file` 新增可选参数 `profile_mode`|
 |1.2|2026-11-23|工具集更新至 1.3，共 28 个工具。新增查看单聊好友朋友圈，补齐第 5.26 至 5.28 节的参数与示例|
 |1.1|2026-10-20|共 27 个工具；新增多名单批量导入、好友备注修改2个工具|
 |1.0|2026-10-06|首版覆盖客户端 25 个MCP工具、接入配置、场景、参数、调用示例和结果处理约定|
@@ -173,6 +174,7 @@
 |5.26|添加好友|`wechat_import_friend_list`|从外部结构化数据批量导入一份或多份待添加名单|
 |5.27|联系人与群聊|`wechat_set_friend_remark`|修改或清除微信好友备注，并同步本地资料|
 |5.28|朋友圈|`wechat_read_friend_moments`|读取单聊好友最近可见的朋友圈原文，将非空结果记入本地行为日志|
+|5.29|联系人与群聊|`wechat_check_friend`|检测好友是否已通过并按需补采资料，无需全量同步通讯录|
 
 ## 5. 工具接口详情
 
@@ -197,6 +199,7 @@
 |`user`|string|是|接收好友的准确名称、备注名，或准确群名|
 |`message`|string|是|要发送的文字内容|
 |`account_id`|string|否|发送方微信账号 ID；多账号时建议明确指定|
+|`profile_mode`|string|否|可选资料补采模式：`none`（默认，不读资料）、`sync_if_missing`（查本地通讯录，缺失时顺带读取并保存资料）、`require_wechat_id`（本地缺少真实微信号时也刷新资料）；启用后可能返回 `contact_profile`（合成占位 ID 会清洗为空串）|
 
 ```json
 {
@@ -217,6 +220,7 @@
 |`user`|string|是|接收好友名称、备注名或群名|
 |`file_path`|string|是|RPA 所在电脑上的文件绝对路径；一次一个文件|
 |`account_id`|string|否|发送方微信账号 ID|
+|`profile_mode`|string|否|可选资料补采模式：`none`（默认）、`sync_if_missing` 或 `require_wechat_id`，语义同 `wechat_send_message`|
 
 ```json
 {
@@ -807,6 +811,28 @@
 每次读到非空内容时，会将整批原文作为一条 `moment.album.observed` 观察事件写入该好友的本地行为日志。`data.event_recorded` 表示是否写入成功，成功时返回 `data.event_id`。空结果不会生成观察事件。
 
 `data.ui_restored` 表示是否已回到好友聊天界面。即使外层 `success=false`，本次也可能已返回原文或写入日志。先核对 `data.items` 和 `data.event_recorded`。若回执带有 `retryable=false`，应停止自动重试，以免重复记入同一批动态。
+
+### 5.29 检测好友通过状态并补采资料 `wechat_check_friend`
+
+**使用场景：** 不做全量通讯录同步，快速检测指定好友是否已通过好友请求，并返回其本地/补采资料（`is_friend` 与 `contact_profile`）。
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `user` | string | 是 | 好友当前完整私聊显示名（有备注时传备注名，否则传昵称） |
+| `account_id` | string | 否 | 已托管的微信账号 ID，取自 `wechat_list_instances` |
+| `require_wechat_id` | boolean | 否 | 默认 `false`；设为 `true` 时，若本地记录缺少真实微信号也会打开会话刷新并回写资料 |
+
+**调用参数示例**
+
+```json
+{
+  "user": "小林-展会",
+  "account_id": "<可用微信账号ID>",
+  "require_wechat_id": false
+}
+```
+
+**调用说明：** 优先命中本地联系人库（内部合成占位 ID 会清洗为空字符串 `""`）；若本地缺失（或 `require_wechat_id=true` 且缺少真实微信号），则通过 RPA 打开私聊窗口读取资料并保存到本地联系人库。当遇到任务占用或不可重试错误时，检查返回字段 `retryable`、`error_stage` 与 `busy_task_type`。
 
 ## 6. 常见业务调用流程
 

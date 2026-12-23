@@ -1,12 +1,11 @@
 ---
 name: wechat-rpa-bot
-description: Connect an AI Agent to WeChat automation through YoBot or the standalone yoko WeChat RPA MCP server. Use for MCP setup, standalone installation and activation, tool usage, or integrating a custom enterprise agent through the documented customer API.
+description: Connect an AI Agent (WorkBuddy, Codex, Claude Code, OpenClaw, QClaw, etc.) to local desktop WeChat native UI RPA automation via YoBot (YokoAI) or the standalone yoko_rpa_mcp MCP server (29 tools over localhost 127.0.0.1:9922/mcp, no Hook, no DB read, no private protocol). Use for MCP setup, standalone installation and activation, tool usage, or integrating a custom enterprise agent through the documented customer API.
 ---
 
-# WeChat RPA Bot Skill (MCP edition)
+# YoBot WeChat RPA Bot Skill (`wechat-rpa-bot-skill` · MCP Edition)
 
-This skill turns any MCP-capable host (OpenClaw / QClaw / WorkBuddy …) into a WeChat assistant by
-**connecting to YoBot or onboarding the standalone yoko WeChat RPA MCP server** and then driving WeChat through its MCP tools.
+Official MCP skill by **[YoBot](https://yobot.yokoagi.com) ([YokoAI](https://www.yokoagi.com))**. Turns any MCP-capable host (WorkBuddy / Codex / Claude Code / OpenClaw / QClaw …) into a local, controlled WeChat execution layer by **connecting to YoBot desktop client (Windows 10/11 & Apple Silicon Mac Beta) or onboarding the standalone `yoko_rpa_mcp` Windows server** via OS-native UI automation (no Hook, no WeChat DB read, no memory injection, no private protocol; runtime-only chat capture, human confirmation recommended for sensitive sends).
 
 ## 接入方式与参考文档
 
@@ -36,7 +35,7 @@ YoBot 需在微信所在电脑上保持运行；云端 Agent 不能直接访问�
   - `/api/*` — REST（本技能只在**安装/激活/取 token**等 setup 步骤用它）
   - `/` — 可视化控制台（手动兜底）
 - **本技能不直接发微信**：它负责把 MCP server 装好、拉起、激活、把 `/mcp` + token 写进宿主的 `mcp.json`。
-  一旦宿主重载配置，默认 28 个微信工具就**原生**出现在宿主里，之后由宿主 Agent 直接调用。
+  一旦宿主重载配置，默认 **29 个**微信工具就**原生**出现在宿主里，之后由宿主 Agent 直接调用。
 - Agent **绝不能自己 spawn 这个 exe**：被 spawn 的进程会继承沙箱/会话隔离，看不见微信桌面。exe 必须由
   用户在自己的交互会话里启动（首启一次；之后 exe 自注册开机自启，自动复活）。
 
@@ -58,16 +57,16 @@ YoBot 需在微信所在电脑上保持运行；云端 Agent 不能直接访问�
 > Agent 只负责把步骤讲清楚、给出下载链接；**不要**替用户静默安装，也**不要**自己去运行安装器或 exe——原因见 §2（沙箱/会话隔离会让自动拉起的进程操作不了微信）。
 > 请一次性、清楚地告诉用户：「微信自动化需要在您电脑上装一个本地程序，下面我把下载和安装步骤发给您，需要您亲自运行一次安装器（会弹管理员确认）。」
 
-1. 确认环境：**Windows** + **微信桌面版 ≥ 4.1.7**（语音发送需 **≥ 4.1.9**）。
-   - 版本查看：微信 → 帮助 → 关于；版本不对从官方渠道升级。
-2. **下载并运行安装器 `yoko_rpa_mcp_setup.exe`**（Inno Setup 安装包）：
+1. 确认环境：**Windows 10/11** + **推荐微信桌面版 4.1.15**（支持 `4.1.4 ~ 4.2.0`，免讲述人自动激活且支持语音；语音发送需 **≥ 4.1.9**）。
+   - 版本查看：微信 → 左下角头像/帮助 → 关于；版本不对优先安装推荐版本 `4.1.15` 并关闭自动升级。
+2. **下载并运行安装器 `yoko_rpa_mcp_setup.exe`**（Inno Setup 安装包，最新 **v2.2.0**）：
    - 下载地址：<https://github.com/LeoMusk/wechat-rpa-bot-skill/releases/latest/download/yoko_rpa_mcp_setup.exe>
    - *Agent 可代下载到用户的下载目录，再请用户双击运行（Agent 不要自己运行安装器）：*
      ```bash
      curl -L -o "$HOME/Downloads/yoko_rpa_mcp_setup.exe" https://github.com/LeoMusk/wechat-rpa-bot-skill/releases/latest/download/yoko_rpa_mcp_setup.exe
      ```
    - 用户双击运行 → **弹出 UAC，需点「是」授予管理员权限**（装到 `C:\Program Files\yoko_rpa_mcp\`，ASCII 路径规避中文路径加载问题）。
-   - 安装器会自动：① 把程序装到 Program Files；② **以普通用户身份**（非管理员，落在用户交互会话 Session 1）立即启动服务 `--supervisor --no-ui`；③ 注册**三通道开机自启**（登录计划任务 + HKCU Run 键 + 启动文件夹）；④ 建桌面/开始菜单图标 **「YoBot私域AI-MCP」**。
+   - 安装器会自动：① 把程序装到 Program Files；② **以普通用户身份**（非管理员，落在用户交互会话 Session 1）以 `--ui --user` 打开内置界面并拉起托盘常驻服务（关闭窗口后托盘与 MCP 继续运行）；③ 注册**三通道开机自启**（登录计划任务 + HKCU Run 键 + 启动文件夹，均拉 `--tray`）；④ 建桌面/开始菜单图标 **「YoBot私域AI-MCP」**。
    - **装完即已在运行**，无需再手动启动。exe 本体在 `C:\Program Files\yoko_rpa_mcp\yoko_rpa_mcp.exe`（skill 本身不再附带 exe）。
 3. **VB-Cable 虚拟音频驱动**（仅"语音消息发送"需要）：从 https://vb-audio.com/Cable/ 下载安装，**装后重启电脑**。文本/图片/文件等功能不需要。
 4. 无需 `.env`：采用**激活码**体系，激活码从 **www.yokoagi.com** 获取。
@@ -146,7 +145,7 @@ Headers: X-API-Key: yoko_test          (localhost 关代理)
 
 ### 4.4 验证连接和微信账号
 
-1. 重载宿主，在 `tools/list` 中确认微信工具已出现。安装包默认提供 28 个工具。
+1. 重载宿主，在 `tools/list` 中确认微信工具已出现。安装包（v2.2.0）默认提供 **29 个**工具（含新增好友状态检测 `wechat_check_friend`）。
 2. 打开本机控制台 `http://127.0.0.1:9922/`，确认微信已登录，按页面提示刷新或初始化微信实例。
 3. 调用 `wechat_list_instances`。出现已托管账号后，就能用该账号执行微信任务。列表为空时，回到控制台完成微信登录或初始化，再查询一次。
 
